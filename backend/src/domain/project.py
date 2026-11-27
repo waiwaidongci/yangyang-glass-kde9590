@@ -6,6 +6,7 @@ from .kde import GaussianKDE, select_bandwidth
 from .measurements import DATASET_NAME, DIAMETER_MAX, DIAMETER_MIN, FIELDS
 from .measurements import demo_rows, normalize_rows
 from .modes import find_turning_points, mode_evidence
+from .monitoring import DEFAULT_ALPHA, DEFAULT_PRIOR_STRENGTH
 from .reporting import audit_table, bandwidth_table, density_table, modes_table, sessions_table, tolerance_table
 
 
@@ -20,10 +21,20 @@ SPEC = {
         {'key': 'tolerance_upper_mm', 'label': '内口径公差上限（mm）', 'default': 21.55, 'min': DIAMETER_MIN,
          'max': DIAMETER_MAX, 'step': 0.01},
     ],
-    'modules': {'datasets': '测径台账', 'runs': '带宽与公差设置', 'results': '峰谷与公差报告', 'reviews': '复查交班'},
+    'modules': {'datasets': '测径台账', 'runs': '带宽与公差设置', 'results': '峰谷与公差报告',
+                'reviews': '复查交班', 'monitoring': '封账连号抽检'},
     'limitation': '仅分析这批内口径。留出评分用于选带宽，最终密度使用全批测件。峰位随带宽变化，公差概率供测径复查。',
     'dataset_name': DATASET_NAME,
     'recommendation': '核对留出场次和带宽评分，再按分台公差尾部、峰谷位置安排测径复查。',
+    'monitoring': {
+        'baseline_source': '已签运行的全台账估计超差质量（%）',
+        'tolerance_source': '已签运行复核时锁定的公差上下限',
+        'statuses': {'monitoring': '按号连号且未越线', 'waiting': '缺号但未超差过半，等待补齐',
+                     'held': '缺号且已到场次超差过半，暂扣', 'stopped': '按号首次越线，正式停机'},
+        'alpha': DEFAULT_ALPHA, 'prior_strength': DEFAULT_PRIOR_STRENGTH,
+        'rule': '按号连号累计；缺号时若有已到场次超差过半先暂扣，补齐后未越线即解除；'
+                '正式停机取按号首次越线的场次，重复或并发补报只确认一次。',
+    },
 }
 
 

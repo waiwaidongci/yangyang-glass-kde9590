@@ -24,6 +24,7 @@ API 默认监听 `127.0.0.1:19347`。接口文档在 `/api/docs`，机器可读�
 2. `GET /api/spec` 查看 CSV 列、参数和结果口径。`GET /api/datasets` 查找演示台账，或用 `POST /api/datasets` 提交带 `name`、`csv` 的 JSON。
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
+5. 复核通过后，按场次连号登记封账抽检：`POST /api/runs/{id}/sealed` 提交 `session_no` 及 `n`/`outside`，或直接给 `diameters`（按已签公差折算超差数）。`GET /api/runs/{id}/monitoring` 返回按号累计、缺号暂扣与正式停机判定；`GET /api/runs/{id}/monitoring/export` 下载累计明细 CSV。同一场次重复或并发补报只确认一次，沿用已签模型的公差与估计超差率。
 
 ## 代码与配置
 
